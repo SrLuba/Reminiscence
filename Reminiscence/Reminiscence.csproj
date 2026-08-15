@@ -1,24 +1,34 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-	<!-- Import tModLoader mod properties -->
-	<Import Project="..\tModLoader.targets" />
+  <!-- 1. Definir la ruta de tModLoader en Steam -->
+  <PropertyGroup>
+    <tModLoaderSteamPath>C:\Program Files (x86)\Steam\steamapps\common\tModLoader</tModLoaderSteamPath>
+  </PropertyGroup>
 
-	<!-- General -->
-	<PropertyGroup>
-		
-	</PropertyGroup>
-	<ItemGroup>
-	  <Folder Include="Content\Bosses\Hardmode\Sprites\" />
-	  <Folder Include="Content\Bosses\Pre-Hardmode\Sprites\" />
-	  <Folder Include="Content\Global\" />
-	  <Folder Include="Content\NPCS\Sprites\" />
-	  <Folder Include="Content\Thrower\Armors\Sprites\" />
-	  <Folder Include="Content\Thrower\Weapons\Sprites\" />
-	</ItemGroup>
-	<Target Name="PostBuild" AfterTargets="PostBuildEvent">
-	  <Exec Command="call &quot;$(ProjectDir)test.bat&quot;" />
-	</Target>
+  <!-- 2. Importar tModLoader.targets directamente desde la instalacion de Steam o ModSources -->
+  <Import Project="$(tModLoaderSteamPath)\tModLoader.targets" Condition="Exists('$(tModLoaderSteamPath)\tModLoader.targets')" />
+  <Import Project="$(UserProfile)\Documents\My Games\Terraria\tModLoader\ModSources\tModLoader.targets" Condition="!Exists('$(tModLoaderSteamPath)\tModLoader.targets') and Exists('$(UserProfile)\Documents\My Games\Terraria\tModLoader\ModSources\tModLoader.targets')" />
 
-	<!-- References -->
+  <!-- 3. Configuraciones base de C# / .NET -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <!-- 4. Estructura de carpetas -->
+  <ItemGroup>
+    <Folder Include="Content\Bosses\Hardmode\Sprites\" />
+    <Folder Include="Content\Bosses\Pre-Hardmode\Sprites\" />
+    <Folder Include="Content\Global\" />
+    <Folder Include="Content\NPCS\Sprites\" />
+    <Folder Include="Content\Thrower\Armors\Sprites\" />
+    <Folder Include="Content\Thrower\Weapons\Sprites\" />
+  </ItemGroup>
+
+  <!-- 5. Evento posterior a la compilacion -->
+  <Target Name="PostBuild" AfterTargets="PostBuildEvent">
+    <Exec Command="call &quot;$(ProjectDir)ejecutar.bat&quot;" />
+  </Target>
 
 </Project>

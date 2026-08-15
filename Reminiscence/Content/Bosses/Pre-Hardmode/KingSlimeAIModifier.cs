@@ -1,123 +1,168 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using ReLogic.Content;
+using Reminiscence.Content.Helper;
 using Terraria;
+using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.ModLoader;
+using System.Collections.Generic;
+using System.Collections;
+using System;
 
 namespace Reminiscence.Content.Bosses.Pre_Hardmode
 {
-    public class KingSlimeCustom : GlobalNPC
-    {
-        public override bool InstancePerEntity => true;
+
+    public class KingSlime_DefaultMove : BossMove {
+        NPC npc;
+        Player currentTarget;
+        KingSlimeCustom parent;
 
         private int jumpCount;
         private int specialJumpState;
         private int specialJumpTimer;
 
-        private int frameIndex;
-        private int frameTimer;
+        public KingSlime_DefaultMove(KingSlimeCustom parent, NPC npc, Player currentTarget) { 
+            this.npc = npc;
+            this.currentTarget = currentTarget;
+            this.parent = parent;
+        }
 
-        // Cache de texturas para optimizar el renderizado a 60 FPS
-        private Asset<Texture2D> customTexture;
-        private Asset<Texture2D> jumpTexture;
+        public void Start() { }
 
+        public void JumpState_First() {
+            if (npc.velocity.Y < 0f && npc.oldVelocity.Y >= 0f)
+            {
+                jumpCount++;
+
+                if (jumpCount >= 3)
+                {
+                    jumpCount = 0;
+                    specialJumpState = 1;
+                    specialJumpTimer = 0;
+                    npc.noTileCollide = true;
+                    npc.velocity.Y = -25f;
+                }
+            }
+        }
+        public void JumpState_Second() {
+            npc.velocity.Y = -25f;
+
+            if (npc.Bottom.Y < Main.screenPosition.Y - 100f)
+            {
+                specialJumpState = 2;
+                specialJumpTimer = 0;
+                npc.velocity = Vector2.Zero;
+            }
+        }
+        public void JumpState_Third() {
+            npc.velocity = Vector2.Zero;
+
+            npc.Center = new Vector2(currentTarget.Center.X, Main.screenPosition.Y - 500f);
+            specialJumpTimer++;
+
+            if (specialJumpTimer >= 180) 
+            {
+                npc.Center = new Vector2(currentTarget.Center.X, currentTarget.Center.Y - 700f);
+                npc.velocity.Y = 30f;
+                npc.noTileCollide = false;
+
+                specialJumpState = 3;
+                specialJumpTimer = 0;
+            }
+        }
+
+        public void JumpState_Fourth() {
+            if (npc.velocity.Y == 0f || npc.oldVelocity.Y == 0f)
+            {
+                specialJumpState = 0;
+                specialJumpTimer = 0;
+            }
+            else {
+                npc.velocity.X = 0f;
+            }
+        }
+        public void Update(Player target) {
+            this.currentTarget = target;
+            switch (specialJumpState) {
+                case 0:
+                    JumpState_First(); break;
+                case 1:
+                    JumpState_Second(); break;
+                case 2: 
+                    JumpState_Third(); break;
+                case 3: 
+                    JumpState_Fourth(); break;
+            }
+
+            bool jumping = npc.velocity.Y > 1f || npc.velocity.Y < -1f;
+            parent.followPlayer = jumping && specialJumpState!=3;
+
+            parent.SetTextureIndex(jumping ? "jump" : "idle", 0);
+        }
+        public void End() { }
+    }
+    public class KingSlimeCustom : GlobalNPC
+    {
+        public override bool InstancePerEntity => true;
+        BossMove? defaultMove;
+
+        public required Dictionary<string, List<Texture2D>> textureTable;
+
+        public bool followPlayer = true;
+        public float speed = 2f;
+
+        string currentTexture = "idle";
+        int spriteIndex = 0;
+
+        public void SetTextureIndex(string textureId, int spriteIndex) { 
+            this.currentTexture = textureId;
+            this.spriteIndex = spriteIndex;
+        }
+        public override void SetDefaults(NPC npc)
+        {
+            base.SetDefaults(npc);
+
+            if (npc.type != NPCID.KingSlime) return;
+            defaultMove
+                = new KingSlime_DefaultMove(this, npc, Main.player[0]);
+
+            textureTable = new Dictionary<string, List<Texture2D>>();
+
+            List<Texture2D> idleAnimation = new List<Texture2D>();
+            idleAnimation.Add((Texture2D)ModContent.Request<Texture2D>("Reminiscence/Content/Bosses/Pre-Hardmode/Sprites/kingslime_0"));
+
+            List<Texture2D> jumpAnimation = new List<Texture2D>();
+            jumpAnimation.Add((Texture2D)ModContent.Request<Texture2D>("Reminiscence/Content/Bosses/Pre-Hardmode/Sprites/kingslime_1"));
+
+            textureTable.Add("idle", idleAnimation);
+            textureTable.Add("jump", jumpAnimation);
+        }
         public override void PostAI(NPC npc)
         {
             if (npc.type != NPCID.KingSlime)
                 return;
 
             // 1. Validar objetivo para evitar crashes si el jugador muere o no existe
-            if (npc.target < 0 || npc.target == 255 || Main.player[npc.target].dead || !Main.player[npc.target].active)
+            if (npc.target < 0 || 
+                npc.target == IDHelper.PlayerNPCID || 
+                Main.player[npc.target].dead || 
+                !Main.player[npc.target].active)
             {
                 npc.TargetClosest(true);
             }
 
-            Player player = Main.player[npc.target];
-
-            // --- ESTADO 0: Detección de saltos normales ---
-            if (specialJumpState == 0)
-            {
-                if (npc.velocity.Y < 0f && npc.oldVelocity.Y >= 0f)
-                {
-                    jumpCount++;
-
-                    if (jumpCount >= 3)
-                    {
-                        jumpCount = 0;
-                        specialJumpState = 1;
-                        specialJumpTimer = 0;
-                        npc.noTileCollide = true;
-                        npc.velocity.Y = -25f;
-                    }
-                }
-            }
-            // --- ESTADO 1: Impulso inicial hacia arriba ---
-            else if (specialJumpState == 1)
-            {
-                npc.velocity.Y = -25f;
-
-                if (npc.Bottom.Y < Main.screenPosition.Y - 100f)
-                {
-                    specialJumpState = 2;
-                    specialJumpTimer = 0;
-                    npc.velocity = Vector2.Zero;
-                }
-            }
-            // --- ESTADO 2: Cuelgue en el aire siguiendo al jugador ---
-            else if (specialJumpState == 2)
-            {
-                npc.velocity = Vector2.Zero;
-
-                // Seguir la posición X del jugador mientras está arriba de la pantalla
-                npc.Center = new Vector2(player.Center.X, Main.screenPosition.Y - 500f);
-                specialJumpTimer++;
-
-                if (specialJumpTimer >= 180) // 3 segundos (180 ticks)
-                {
-                    npc.Center = new Vector2(player.Center.X, player.Center.Y - 700f);
-                    npc.velocity.Y = 15f;
-                    npc.noTileCollide = false;
-
-                    specialJumpState = 3;
-                    specialJumpTimer = 0;
-                }
-            }
-            // --- ESTADO 3: Caída libre sobre el jugador ---
-            else if (specialJumpState == 3)
-            {
-                // Detecta cuando colisiona con el suelo
-                if (npc.velocity.Y == 0f || npc.oldVelocity.Y == 0f)
-                {
-                    specialJumpState = 0;
-                    specialJumpTimer = 0;
-                    frameIndex = 0;
-                    frameTimer = 0;
-                }
-            }
-
-            // Actualizar la animación
-            UpdateFrames();
+            if (followPlayer) npc.velocity.X = (Main.player[npc.target].Center.X - npc.Center.X > 0f ? 1f : -1f) * speed;
+            defaultMove?.Update(Main.player[npc.target]);
         }
 
-        private void UpdateFrames()
+        public override bool PreAI(NPC npc)
         {
-            frameTimer++;
+            if (npc.type == NPCID.KingSlime)
+                return false;
 
-            // Define la cantidad de frames según la animación activa
-            // CAMBIAR '6' por la cantidad real de frames de tu sprite KingSlime normal
-            int maxFrames = (specialJumpState != 0) ? 3 : 6;
-
-            if (frameTimer >= 6)
-            {
-                frameTimer = 0;
-                frameIndex++;
-
-                if (frameIndex >= maxFrames)
-                    frameIndex = 0;
-            }
+            return true;
         }
-
         public override bool PreDraw(
             NPC npc,
             SpriteBatch spriteBatch,
@@ -127,37 +172,13 @@ namespace Reminiscence.Content.Bosses.Pre_Hardmode
             if (npc.type != NPCID.KingSlime)
                 return true;
 
-            // Cargar y cachear texturas bajo demanda
-            customTexture ??= ModContent.Request<Texture2D>(
-                "Reminiscence/Content/Bosses/Pre-Hardmode/Sprites/KingSlime"
-            );
+            
 
-            jumpTexture ??= ModContent.Request<Texture2D>(
-                "Reminiscence/Content/Bosses/Pre-Hardmode/Sprites/KingSlimeJump"
-            );
+            Texture2D activeTexture = this.textureTable[this.currentTexture][this.spriteIndex];
+            Rectangle sourceRectangle = new Rectangle(0,0,activeTexture.Width,activeTexture.Height);
+            Vector2 origin = new Vector2(activeTexture.Width / 2f, (activeTexture.Height / 2f) - 10f);
 
-            bool isJumping = specialJumpState != 0;
-            Texture2D activeTexture = isJumping ? jumpTexture.Value : customTexture.Value;
-
-            // Cantidad total de frames del archivo activo
-            int totalFrames = isJumping ? 3 : 6; // Cambiar '6' si tu hoja de sprites normal tiene más o menos frames
-
-            // Calcular la altura dinámica de cada frame
-            int frameHeight = activeTexture.Height / totalFrames;
-
-            Rectangle sourceRectangle = new Rectangle(
-                0,
-                frameIndex * frameHeight,
-                activeTexture.Width,
-                frameHeight
-            );
-
-            Vector2 origin = new Vector2(activeTexture.Width / 2f, frameHeight / 2f);
-
-            // Orientación correcta de Sprite en Terraria
-            SpriteEffects effects = npc.spriteDirection == 1
-                ? SpriteEffects.FlipHorizontally
-                : SpriteEffects.None;
+            SpriteEffects effects = SpriteEffects.None;
 
             spriteBatch.Draw(
                 activeTexture,
