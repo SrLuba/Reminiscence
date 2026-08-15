@@ -1,0 +1,3 @@
+displayName = Reminiscence Mod
+author = Reminiscence Team
+version = 0.1

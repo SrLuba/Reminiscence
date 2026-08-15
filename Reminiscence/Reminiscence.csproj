@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!-- Import tModLoader mod properties -->
+	<Import Project="..\tModLoader.targets" />
+
+	<!-- General -->
+	<PropertyGroup>
+		
+	</PropertyGroup>
+	<ItemGroup>
+	  <Folder Include="Content\Bosses\Hardmode\Sprites\" />
+	  <Folder Include="Content\Bosses\Pre-Hardmode\Sprites\" />
+	  <Folder Include="Content\Global\" />
+	  <Folder Include="Content\NPCS\Sprites\" />
+	  <Folder Include="Content\Thrower\Armors\Sprites\" />
+	  <Folder Include="Content\Thrower\Weapons\Sprites\" />
+	</ItemGroup>
+
+	<!-- References -->
+
+</Project>

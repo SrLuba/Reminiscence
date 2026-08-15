@@ -1,0 +1,53 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\Admin\\Documents\\My Games\\Terraria\\tModLoader\\ModSources\\Reminiscence\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{499084A5-4FA3-EAFC-009D-A99F595910E9}|Reminiscence.csproj|c:\\users\\admin\\documents\\my games\\terraria\\tmodloader\\modsources\\reminiscence\\content\\bosses\\pre-hardmode\\kingslimeaimodifier.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{499084A5-4FA3-EAFC-009D-A99F595910E9}|Reminiscence.csproj|solutionrelative:content\\bosses\\pre-hardmode\\kingslimeaimodifier.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{499084A5-4FA3-EAFC-009D-A99F595910E9}|Reminiscence.csproj|c:\\users\\admin\\documents\\my games\\terraria\\tmodloader\\modsources\\reminiscence\\reminiscence.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
+      "RelativeMoniker": "D:0:0:{499084A5-4FA3-EAFC-009D-A99F595910E9}|Reminiscence.csproj|solutionrelative:reminiscence.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "KingSlimeAIModifier.cs",
+              "DocumentMoniker": "C:\\Users\\Admin\\Documents\\My Games\\Terraria\\tModLoader\\ModSources\\Reminiscence\\Content\\Bosses\\Pre-Hardmode\\KingSlimeAIModifier.cs",
+              "RelativeDocumentMoniker": "Content\\Bosses\\Pre-Hardmode\\KingSlimeAIModifier.cs",
+              "ToolTip": "C:\\Users\\Admin\\Documents\\My Games\\Terraria\\tModLoader\\ModSources\\Reminiscence\\Content\\Bosses\\Pre-Hardmode\\KingSlimeAIModifier.cs",
+              "RelativeToolTip": "Content\\Bosses\\Pre-Hardmode\\KingSlimeAIModifier.cs",
+              "ViewState": "AgIAAJ4AAAAAAAAAAAAswGsAAABtAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-08-15T05:02:47.02Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Reminiscence.csproj",
+              "DocumentMoniker": "C:\\Users\\Admin\\Documents\\My Games\\Terraria\\tModLoader\\ModSources\\Reminiscence\\Reminiscence.csproj",
+              "RelativeDocumentMoniker": "Reminiscence.csproj",
+              "ToolTip": "C:\\Users\\Admin\\Documents\\My Games\\Terraria\\tModLoader\\ModSources\\Reminiscence\\Reminiscence.csproj",
+              "RelativeToolTip": "Reminiscence.csproj",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABQAAAAKAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
+              "WhenOpened": "2026-08-15T00:39:43.524Z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
