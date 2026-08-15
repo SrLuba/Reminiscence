@@ -1,8 +1,17 @@
 {
   "version": 2,
-  "dgSpecHash": "CxlviEIHuEM=",
-  "success": true,
-  "projectFilePath": "C:\\Users\\Admin\\Documents\\My Games\\Terraria\\tModLoader\\ModSources\\Reminiscence\\Reminiscence.csproj",
+  "dgSpecHash": "wXvJlR5vSVk=",
+  "success": false,
+  "projectFilePath": "C:\\Users\\Luba\\Documents\\Github\\Reminiscence\\Reminiscence\\Reminiscence.csproj",
   "expectedPackageFiles": [],
-  "logs": []
+  "logs": [
+    {
+      "code": "NU1105",
+      "level": "Error",
+      "message": "No se puede leer la información del proyecto de \"Reminiscence\": Identificador de marco de trabajo no válido \"\".",
+      "projectPath": "C:\\Users\\Luba\\Documents\\Github\\Reminiscence\\Reminiscence\\Reminiscence.csproj",
+      "filePath": "C:\\Users\\Luba\\Documents\\Github\\Reminiscence\\Reminiscence\\Reminiscence.csproj",
+      "targetGraphs": []
+    }
+  ]
 }
